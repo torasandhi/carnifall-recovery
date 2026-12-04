@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+.env
+.env.*
+firebase-admin*.json
+*-firebase-adminsdk-*.json
+*.key
+*.pfx

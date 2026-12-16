@@ -9,3 +9,4 @@ firebase-admin*.json
 *-firebase-adminsdk-*.json
 *.key
 *.pfx
+Rewrite/

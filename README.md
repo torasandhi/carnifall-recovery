@@ -33,7 +33,7 @@ A live original host without a published replacement session retains its permiss
 
 ## Expiry and deletion
 
-Checkpoints and successful host claims/renewals refresh `expiresAt` to 24 hours ahead. This is a **24-hour inactivity window**, not a hard limit on the duration of a healthy active match.
+Checkpoints (first save or strictly newer valid versions) and successful host claims/renewals refresh `expiresAt` to 24 hours ahead. Rejected requests, stale/duplicate checkpoint versions (`already_saved`), host releases, and departure records do not extend `expiresAt`. This is a **24-hour inactivity window**, not a hard limit on the duration of a healthy active match.
 
 Expired matches become unavailable immediately to lookup, claim and download. While this backend is running, a background worker checks every five minutes and transactionally deletes up to 100 expired documents per pass. It rechecks each document so a concurrent renewal cannot be deleted based on an old query result. If the backend is stopped, physical deletion waits until it is running again.
 
@@ -50,7 +50,8 @@ The host coordination token is not a Steam Web API key. It is generated automati
 - Search game logs for `CFRESUME`, `CFRECOVERY`, and `CFBACKEND`.
 - `GET /health` checks the HTTP server only, not database access.
 - No startup login screen, Steam ticket exchange, or paid service provisioning is performed.
-- This change does not implement backend-free failover for release; removing the cloud dependency later still requires an explicit release change.
+- Local recovery fallback exists for the specific case where the original listen host's **first** checkpoint upload cannot connect (`ConnectionError`). In that mode, the preselected backup host keeps the in-memory checkpoint and creates a local recovery session. Once the backend accepts a match, a later backend outage does **not** automatically switch to local mode or allow unilateral hosting without permission.
+- Removing the cloud backend dependency for full release remains a separate release decision beyond this thesis prototype.
 - Rebuild the Unreal Development executable before reviewing the new native UI and startup behavior. C# compilation alone does not validate the Unreal integration.
 
 ## LAN session/host selection harness

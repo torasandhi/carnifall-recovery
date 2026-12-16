@@ -19,5 +19,7 @@ public static class MatchLifetime
         return Expiry(document) <= DateTime.UtcNow;
     }
 
-    public static Timestamp NextExpiry() => Timestamp.FromDateTime(DateTime.UtcNow.AddHours(24));
+    public static Timestamp NextExpiry() => NextExpiry(DateTime.UtcNow);
+
+    public static Timestamp NextExpiry(DateTime utcNow) => Timestamp.FromDateTime(utcNow.AddHours(24));
 }

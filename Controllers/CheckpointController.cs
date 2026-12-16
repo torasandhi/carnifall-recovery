@@ -159,7 +159,8 @@ public sealed class CheckpointController : ControllerBase
                     DateTime renewedUntil = now.AddSeconds(HostLeaseSeconds);
                     Dictionary<string, object> changes = new()
                     {
-                        ["hostLeaseUntil"] = Timestamp.FromDateTime(renewedUntil)
+                        ["hostLeaseUntil"] = Timestamp.FromDateTime(renewedUntil),
+                        ["expiresAt"] = MatchLifetime.NextExpiry(now)
                     };
                     if (!string.IsNullOrEmpty(sessionId))
                         changes["hostSessionId"] = sessionId;
@@ -188,7 +189,8 @@ public sealed class CheckpointController : ControllerBase
                     ["hostToken"] = token,
                     ["hostAttempt"] = newAttempt,
                     ["hostSessionId"] = string.Empty,
-                    ["hostLeaseUntil"] = Timestamp.FromDateTime(now.AddSeconds(HostLeaseSeconds))
+                    ["hostLeaseUntil"] = Timestamp.FromDateTime(now.AddSeconds(HostLeaseSeconds)),
+                    ["expiresAt"] = MatchLifetime.NextExpiry(now)
                 });
 
                 return Ok(new { granted = true, matchId = reference.Id, hostPlayerId = playerId, attempt = newAttempt,
@@ -374,7 +376,8 @@ public sealed class CheckpointController : ControllerBase
                     ["checkpointJson"] = checkpointJson,
                     ["participantIds"] = participants.ToArray(),
                     ["departedPlayerIds"] = departedPlayers,
-                    ["preferredBackupId"] = Request.Headers["X-Recovery-Preferred"].ToString()
+                    ["preferredBackupId"] = Request.Headers["X-Recovery-Preferred"].ToString(),
+                    ["expiresAt"] = MatchLifetime.NextExpiry(now)
                 };
                 if (!hasHost)
                 {
